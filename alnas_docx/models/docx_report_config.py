@@ -107,6 +107,17 @@ class DocxReportConfig(models.Model):
         store=False,
         help="Select a record to render an inline DOCX preview. Browser rendering may differ slightly from native Microsoft Word.",
     )
+    custom_fonts_enabled = fields.Boolean(
+        string="Custom Fonts Enabled",
+        compute="_compute_custom_fonts_enabled",
+    )
+
+    def _compute_custom_fonts_enabled(self):
+        enabled = self.env['ir.config_parameter'].sudo().get_param(
+            'alnas_docx.custom_fonts_enabled', 'False'
+        ) == 'True'
+        for rec in self:
+            rec.custom_fonts_enabled = enabled
 
     @api.model
     def _selection_preview_model(self):
@@ -176,6 +187,42 @@ class DocxReportConfig(models.Model):
     def action_publish(self):
         self._action_publish()
         return self._refresh_page()
+
+    def action_check_libreoffice(self):
+        self.ensure_one()
+        try:
+            import subprocess
+            libreoffice_path = self.env["ir.actions.report"]._get_libreoffice_path()
+            result = subprocess.run([libreoffice_path, "--version"], capture_output=True, text=True, timeout=5)
+            version_info = result.stdout.strip() or result.stderr.strip()
+            raise UserError(f"LibreOffice Path: {libreoffice_path}\nStatus: OK\nVersion: {version_info}")
+        except UserError:
+            raise
+        except Exception as e:
+            raise UserError(f"LibreOffice not found or failed:\n\n{str(e)}")
+
+    def action_check_fonts(self):
+        self.ensure_one()
+        import subprocess
+        lines = []
+        try:
+            fc_result = subprocess.run(["fc-list"], capture_output=True, text=True, timeout=5)
+            fonts_list = fc_result.stdout.lower()
+            lines.append("=== System Fonts ===")
+            for name in ["Arial", "Times New Roman", "Calibri", "Tahoma", "Courier New"]:
+                found = name.lower() in fonts_list
+                lines.append(f"{name}: {'Yes' if found else 'No (missing)'}")
+        except Exception:
+            lines.append("System font check failed (fc-list not available)")
+        custom_fonts = self.env["docx.report.font"].sudo().search([])
+        lines.append(f"\n=== Custom Fonts ({len(custom_fonts)}) ===")
+        if custom_fonts:
+            for font in custom_fonts:
+                lines.append(f"  \u2022 {font.name} ({font.font_filename})")
+        else:
+            lines.append("  (none uploaded)")
+        lines.append("\nTip: Upload .ttf/.otf via Custom Fonts menu for environments where system font installation is restricted (e.g. Odoo.sh).")
+        raise UserError("\n".join(lines))
 
     def _action_unpublish(self):
         for record in self:

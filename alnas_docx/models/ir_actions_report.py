@@ -216,9 +216,53 @@ class IrActionsReport(models.Model):
 
         return main_pdf, 'pdf'
 
+    def _get_font_cache_dir(self):
+        """Persistent font cache. Syncs only when font records change."""
+        enabled = self.env['ir.config_parameter'].sudo().get_param(
+            'alnas_docx.custom_fonts_enabled', 'False'
+        ) == 'True'
+        if not enabled:
+            return None
+        from odoo.tools import config
+        cache_dir = os.path.join(config['data_dir'], 'alnas_docx_fonts')
+        os.makedirs(cache_dir, exist_ok=True)
+        marker = os.path.join(cache_dir, '.sync_marker')
+        fonts = self.env["docx.report.font"].sudo().search([])
+        if not fonts:
+            return cache_dir
+        max_write = max(fonts.mapped('write_date'))
+        needs_sync = True
+        if os.path.exists(marker):
+            marker_mtime = os.path.getmtime(marker)
+            if max_write.timestamp() <= marker_mtime:
+                needs_sync = False
+        if needs_sync:
+            for f in os.listdir(cache_dir):
+                if f != '.sync_marker':
+                    os.remove(os.path.join(cache_dir, f))
+            for font in fonts:
+                if font.font_file and font.font_filename:
+                    with open(os.path.join(cache_dir, font.font_filename), 'wb') as fh:
+                        fh.write(base64.b64decode(font.font_file))
+            with open(marker, 'w') as fh:
+                fh.write('')
+        return cache_dir
+
     def convert_file_to_pdf(self, file_path, output_dir):
         librepath = self._get_libreoffice_path()
         profile_dir = os.path.join(output_dir, "lo_profile")
+        fonts_dir = os.path.join(profile_dir, "user", "fonts")
+        os.makedirs(fonts_dir, exist_ok=True)
+
+        cache_dir = self._get_font_cache_dir()
+        if cache_dir:
+            for fname in os.listdir(cache_dir):
+                if fname.startswith('.'):
+                    continue
+                src = os.path.join(cache_dir, fname)
+                dst = os.path.join(fonts_dir, fname)
+                if not os.path.exists(dst):
+                    os.symlink(src, dst)
         
         command = [
             librepath,

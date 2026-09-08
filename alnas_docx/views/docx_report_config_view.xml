@@ -45,6 +45,9 @@
                         <field name="autoescape" readonly="state != 'draft'"/>
                     </group>
                     <group invisible="not id" string="Template Playground">
+                        <field name="custom_fonts_enabled" invisible="1"/>
+                        <button name="action_check_libreoffice" string="Check LibreOffice" type="object" icon="fa-cogs" class="btn-info mb-2" colspan="2" invisible="docx_merge_mode != 'pdf'"/>
+                        <button name="action_check_fonts" string="Check Fonts" type="object" icon="fa-font" class="btn-info mb-3" colspan="2" invisible="docx_merge_mode != 'pdf' or not custom_fonts_enabled"/>
                         <field name="preview_record_id" string="Example Record (BETA)" widget="docx_preview" options="{'model_field': 'model_id', 'no_create': True, 'no_create_edit': True}"/>
                     </group>
                 </sheet>

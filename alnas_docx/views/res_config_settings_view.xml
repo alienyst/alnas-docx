@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.alnas_docx</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="DOCX Reports" string="DOCX Reports" groups="alnas_docx.group_docx_report_editors">
+                    <block title="LibreOffice">
+                        <setting string="LibreOffice Binary Path" help="Full path to the LibreOffice binary used for PDF conversion.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="docx_libreoffice_path" class="col-lg-3"/>
+                                    <field name="docx_libreoffice_path" class="col-lg-4"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Custom Fonts">
+                        <setting string="Enable Custom Font Embedding" help="When enabled, fonts uploaded in 'Custom Fonts' menu will be embedded into LibreOffice during PDF conversion. Useful for Odoo.sh or servers without system-wide font installation access.">
+                            <field name="docx_custom_fonts_enabled"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

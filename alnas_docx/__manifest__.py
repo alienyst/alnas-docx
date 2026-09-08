@@ -19,6 +19,8 @@
         "security/ir.model.access.csv",
         "data/ir_config_data.xml",
         "views/docx_report_config_view.xml",
+        "views/docx_report_font_view.xml",
+        "views/res_config_settings_view.xml",
         "views/ir_action_report_view.xml",
     ],
     "assets": {

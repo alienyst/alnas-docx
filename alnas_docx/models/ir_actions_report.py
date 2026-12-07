@@ -7,7 +7,7 @@ import shutil
 from io import BytesIO
 from functools import partial
 from docx import Document
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from docxcompose.composer import Composer
 
 from odoo import _, api, fields, models

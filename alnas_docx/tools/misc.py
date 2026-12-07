@@ -3,7 +3,7 @@ from base64 import b64decode
 from datetime import datetime
 from docx import Document
 from docx.shared import Mm
-from docxtpl import InlineImage, RichText
+from docform import InlineImage, RichText
 from bs4 import BeautifulSoup
 from num2words import num2words
 from babel.dates import format_date

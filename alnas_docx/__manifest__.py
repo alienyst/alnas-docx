@@ -26,6 +26,6 @@
     },
     "license": "LGPL-3",
     "external_dependencies": {
-        "python": ["docxcompose", "docxtpl", "htmldocx"],
+        "python": ["docxcompose", "docform", "htmldocx"],
     },
 }

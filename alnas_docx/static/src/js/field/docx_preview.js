@@ -1,13 +1,12 @@
-/** @odoo-module **/
-
 import {
     Component,
     onMounted,
     onPatched,
     onWillStart,
     onWillUnmount,
-    useRef,
-    useState,
+    proxy,
+    signal,
+    useProps,
 } from "@odoo/owl";
 import {registry} from "@web/core/registry";
 import {_t} from "@web/core/l10n/translation";
@@ -15,17 +14,18 @@ import {loadBundle} from "@web/core/assets";
 import {
     ReferenceField,
     referenceField,
+    referenceFieldProps,
 } from "@web/views/fields/reference/reference_field";
 
 export class DocxPreviewField extends Component {
     static template = "alnas_docx.DocxPreviewField";
     static components = {ReferenceField};
-    static props = ReferenceField.props;
-    static defaultProps = ReferenceField.defaultProps;
+
+    props = useProps(referenceFieldProps);
+    previewRef = signal.ref();
 
     setup() {
-        this.preview = useRef("preview");
-        this.previewState = useState({loading: false, error: null});
+        this.previewState = proxy({loading: false, error: null});
         this.previewKey = null;
         this.previewVersion = 0;
         onWillStart(() => loadBundle("alnas_docx.docx_preview"));
@@ -72,8 +72,9 @@ export class DocxPreviewField extends Component {
 
             const rendered = document.createElement("div");
             await window.docx.renderAsync(await response.arrayBuffer(), rendered);
-            if (version === this.previewVersion) {
-                this.preview.el.replaceChildren(...rendered.childNodes);
+            const previewEl = this.previewRef();
+            if (version === this.previewVersion && previewEl) {
+                previewEl.replaceChildren(...rendered.childNodes);
             }
         } catch (error) {
             if (version === this.previewVersion) {

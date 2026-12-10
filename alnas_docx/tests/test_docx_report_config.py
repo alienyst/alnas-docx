@@ -1,9 +1,9 @@
-from base64 import b64encode
 from io import BytesIO
 from zipfile import ZipFile
 
 from docx import Document
 from odoo.tests.common import TransactionCase
+from odoo.tools.binary import BinaryBytes
 
 
 class TestDocxReportConfig(TransactionCase):
@@ -18,7 +18,7 @@ class TestDocxReportConfig(TransactionCase):
                 "report_name": "partner_report",
                 "model_id": model.id,
                 "field_id": field.id,
-                "report_docx_template": b64encode(b"docx"),
+                "report_docx_template": BinaryBytes(b"docx"),
                 "report_docx_template_filename": "partner.docx",
             }
         )
@@ -52,7 +52,7 @@ class TestDocxReportConfig(TransactionCase):
                 "report_name": "partner_preview",
                 "model_id": model.id,
                 "field_id": field.id,
-                "report_docx_template": b64encode(template.getvalue()),
+                "report_docx_template": BinaryBytes(template.getvalue()),
                 "report_docx_template_filename": "partner.docx",
             }
         )

@@ -113,9 +113,9 @@ class DocxReportConfig(models.Model):
     )
 
     def _compute_custom_fonts_enabled(self):
-        enabled = self.env['ir.config_parameter'].sudo().get_param(
-            'alnas_docx.custom_fonts_enabled', 'False'
-        ) == 'True'
+        enabled = self.env['ir.config_parameter'].sudo().get_bool(
+            'alnas_docx.custom_fonts_enabled'
+        )
         for rec in self:
             rec.custom_fonts_enabled = enabled
 

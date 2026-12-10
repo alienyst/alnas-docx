@@ -90,9 +90,12 @@ class IrActionsReport(models.Model):
         if not self.report_docx_template:
             raise MissingError("No DOCX template found.")
 
-        doc_template = DocxTemplate(
-            BytesIO(base64.b64decode(self.report_docx_template))
+        template_bytes = (
+            self.report_docx_template.content
+            if hasattr(self.report_docx_template, "content")
+            else base64.b64decode(self.report_docx_template)
         )
+        doc_template = DocxTemplate(BytesIO(template_bytes))
         doc_obj = self.env[self.model].browse(docids).with_context(bin_size=False)
         mode = merge_mode or self.docx_merge_mode
         extra_pdfs = {"before": [], "after": []} if mode == "pdf" else None
@@ -218,9 +221,9 @@ class IrActionsReport(models.Model):
 
     def _get_font_cache_dir(self):
         """Persistent font cache. Syncs only when font records change."""
-        enabled = self.env['ir.config_parameter'].sudo().get_param(
-            'alnas_docx.custom_fonts_enabled', 'False'
-        ) == 'True'
+        enabled = self.env['ir.config_parameter'].sudo().get_bool(
+            'alnas_docx.custom_fonts_enabled'
+        )
         if not enabled:
             return None
         from odoo.tools import config
@@ -242,8 +245,13 @@ class IrActionsReport(models.Model):
                     os.remove(os.path.join(cache_dir, f))
             for font in fonts:
                 if font.font_file and font.font_filename:
+                    font_bytes = (
+                        font.font_file.content
+                        if hasattr(font.font_file, "content")
+                        else base64.b64decode(font.font_file)
+                    )
                     with open(os.path.join(cache_dir, font.font_filename), 'wb') as fh:
-                        fh.write(base64.b64decode(font.font_file))
+                        fh.write(font_bytes)
             with open(marker, 'w') as fh:
                 fh.write('')
         return cache_dir

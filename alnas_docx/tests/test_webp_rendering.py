@@ -1,9 +1,9 @@
-from base64 import b64encode
 from io import BytesIO
 from zipfile import ZipFile
 import base64
 
 from odoo.tests.common import TransactionCase
+from odoo.tools.binary import BinaryBytes
 from odoo.addons.alnas_docx.tools.misc import _ensure_supported_image
 
 class TestWebPRendering(TransactionCase):
@@ -20,7 +20,7 @@ class TestWebPRendering(TransactionCase):
         # Try rendering in Odoo via python-docx
         partner = self.env["res.partner"].create({
             "name": "WebP Partner",
-            "image_1920": base64.b64encode(processed) # passing PROCESSED bytes as b64 into image_1920!
+            "image_1920": BinaryBytes(processed),
         })
 
         from docx import Document
@@ -38,7 +38,7 @@ class TestWebPRendering(TransactionCase):
             "report_name": "webp_preview",
             "model_id": model.id,
             "field_id": field.id,
-            "report_docx_template": b64encode(template_io.getvalue()),
+            "report_docx_template": BinaryBytes(template_io.getvalue()),
             "report_docx_template_filename": "webp.docx",
         })
 

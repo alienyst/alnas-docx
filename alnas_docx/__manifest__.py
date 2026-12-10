@@ -16,7 +16,7 @@
 
     'category': 'Technical',
     
-    'version': '19.0.1.1.0',
+    'version': '20.0.1.0.0',
         
     'application': True,
     
@@ -26,7 +26,7 @@
 
     'data': [
         'security/security.xml',
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
 
         'data/ir_config_data.xml',
         

@@ -11,6 +11,10 @@ from babel.numbers import format_currency
 from htmldocx import HtmlToDocx
 
 # Partial Function
+def _decode_binary(value):
+    return value.content if hasattr(value, "content") else b64decode(value)
+
+
 def render_image(tpl, imgb64, width=None, height=None):
     width = Mm(width) if width else None
     height = Mm(height) if height else None
@@ -18,7 +22,7 @@ def render_image(tpl, imgb64, width=None, height=None):
     if not imgb64:
         return ''
 
-    image_stream = BytesIO(b64decode(imgb64))
+    image_stream = BytesIO(_decode_binary(imgb64))
     return InlineImage(
         tpl, image_descriptor=image_stream, width=width, height=height
     )
@@ -41,7 +45,7 @@ def render_html_as_subdoc(tpl, html_code=None):
 
 def add_new_subdoc(tpl, docx_file):
     if docx_file:
-        return tpl.new_subdoc(BytesIO(b64decode(docx_file)))
+        return tpl.new_subdoc(BytesIO(_decode_binary(docx_file)))
     
     return tpl.new_subdoc()
 
@@ -50,28 +54,28 @@ def replace_image(tpl, dummy_pic, imgb64):
     if not imgb64:
         return ''
 
-    tpl.replace_pic(dummy_pic, BytesIO(b64decode(imgb64)))
+    tpl.replace_pic(dummy_pic, BytesIO(_decode_binary(imgb64)))
     return ''
 
 def replace_media(tpl, dummy_pic, imgb64):
     if not imgb64:
         return ''
 
-    tpl.replace_media(dummy_pic, BytesIO(b64decode(imgb64)))
+    tpl.replace_media(dummy_pic, BytesIO(_decode_binary(imgb64)))
     return ''
 
 def replace_embedded(tpl, dummy_embeed, file_b64):
     if not file_b64:
         return ''
 
-    tpl.replace_embedded(dummy_embeed, BytesIO(b64decode(file_b64)))
+    tpl.replace_embedded(dummy_embeed, BytesIO(_decode_binary(file_b64)))
     return ''
 
 def replace_zipname(tpl, embedded_object_path, file_b64):
     if not file_b64:
         return ''
 
-    tpl.replace_zipname(embedded_object_path, BytesIO(b64decode(file_b64)))
+    tpl.replace_zipname(embedded_object_path, BytesIO(_decode_binary(file_b64)))
     return ''
 
 # Formatting Function

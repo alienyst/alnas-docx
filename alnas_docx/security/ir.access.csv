@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_docx_report_config_report_editors,access_docx_report_config_report_editors,docx.report.config,group_docx_report_editors,crud,
+access_ir_model_fields_report_editors,access_ir_model_fields_report_editors,ir.model.fields,group_docx_report_editors,r,
+accesss_ir_model_report_editors,accesss_ir_model_report_editors,ir.model,group_docx_report_editors,r,

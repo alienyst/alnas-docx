@@ -1,6 +1,5 @@
-from base64 import b64encode
-
 from odoo.tests.common import TransactionCase
+from odoo.tools.binary import BinaryBytes
 
 
 class TestDocxReportConfig(TransactionCase):
@@ -15,7 +14,7 @@ class TestDocxReportConfig(TransactionCase):
                 "report_name": "partner_report",
                 "model_id": model.id,
                 "field_id": field.id,
-                "report_docx_template": b64encode(b"docx"),
+                "report_docx_template": BinaryBytes(b"docx"),
                 "report_docx_template_filename": "partner.docx",
                 "domain": "[('active', '=', True)]",
             }

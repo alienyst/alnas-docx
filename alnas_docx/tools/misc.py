@@ -17,6 +17,10 @@ from pytz import timezone
 
 
 # Partial Function
+def _decode_binary(value):
+    return value.content if hasattr(value, "content") else b64decode(value)
+
+
 def render_image(tpl, imgb64, width=None, height=None):
     width = Mm(width) if width else None
     height = Mm(height) if height else None
@@ -24,7 +28,7 @@ def render_image(tpl, imgb64, width=None, height=None):
     if not imgb64:
         return ""
 
-    image_stream = BytesIO(b64decode(imgb64))
+    image_stream = BytesIO(_decode_binary(imgb64))
     return InlineImage(tpl, image_descriptor=image_stream, width=width, height=height)
 
 
@@ -75,13 +79,18 @@ def _pdf_bytes_from_source(source, label=None):
         att = source.with_context(bin_size=False)
         data = None
         if getattr(att, "raw", None):
-            data = att.raw
+            data = att.raw.content if hasattr(att.raw, "content") else att.raw
         if not data and att.datas:
-            data = b64decode(att.datas)
+            data = _decode_binary(att.datas)
         if not data:
             return None
         lbl = label or att.display_name or att.name or _("attachment")
         return data, lbl
+    if hasattr(source, "content"):
+        data = source.content
+        if not data:
+            return None
+        return data, label or _("PDF")
     if isinstance(source, (bytes, bytearray, memoryview)):
         data = bytes(source)
         if not data:
@@ -211,7 +220,7 @@ def replace_image(tpl, dummy_pic, imgb64):
     if not imgb64:
         return ""
 
-    tpl.replace_pic(dummy_pic, BytesIO(b64decode(imgb64)))
+    tpl.replace_pic(dummy_pic, BytesIO(_decode_binary(imgb64)))
     return ""
 
 
@@ -219,7 +228,7 @@ def replace_media(tpl, dummy_pic, imgb64):
     if not imgb64:
         return ""
 
-    tpl.replace_media(dummy_pic, BytesIO(b64decode(imgb64)))
+    tpl.replace_media(dummy_pic, BytesIO(_decode_binary(imgb64)))
     return ""
 
 
@@ -227,7 +236,7 @@ def replace_embedded(tpl, dummy_embeed, file_b64):
     if not file_b64:
         return ""
 
-    tpl.replace_embedded(dummy_embeed, BytesIO(b64decode(file_b64)))
+    tpl.replace_embedded(dummy_embeed, BytesIO(_decode_binary(file_b64)))
     return ""
 
 
@@ -235,7 +244,7 @@ def replace_zipname(tpl, embedded_object_path, file_b64):
     if not file_b64:
         return ""
 
-    tpl.replace_zipname(embedded_object_path, BytesIO(b64decode(file_b64)))
+    tpl.replace_zipname(embedded_object_path, BytesIO(_decode_binary(file_b64)))
     return ""
 
 def format_selection(record, field_name):

@@ -88,7 +88,8 @@ class IrActionsReport(models.Model):
         if not template:
             raise MissingError("No DOCX template found.")
 
-        doc_template = DocxTemplate(BytesIO(base64.b64decode(template)))
+        template_bytes = template.content if hasattr(template, "content") else base64.b64decode(template)
+        doc_template = DocxTemplate(BytesIO(template_bytes))
         doc_obj = self.env[report.model].browse(docids).with_context(
             bin_size=False
         )

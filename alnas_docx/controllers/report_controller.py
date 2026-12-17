@@ -52,52 +52,53 @@ class DocxReportController(ReportController):
     def report_download(self, data, context=None, token=None):
         requestcontent = json.loads(data)
         url, report_type = requestcontent[0], requestcontent[1]
+        if report_type != "docx":
+            # Outside the try: the error response of the other reports
+            # must reach the client as it is.
+            return super().report_download(data, context=context, token=token)
         try:
-            if report_type == "docx":
-                reportname = url.split("/report/docx/")[1].split("?")[0]
-                docids = None
-                if "/" in reportname:
-                    reportname, docids = reportname.split("/")
-                if docids:
-                    # Generic report:
-                    response = self.report_routes(
-                        reportname, docids=docids, converter="docx", context=context
-                    )
-                else:
-                    # Particular report:
-                    data = dict(
-                        url_decode(url.split("?")[1]).items()
-                    )  # decoding the args represented in JSON
-                    if "context" in data:
-                        context, data_context = json.loads(context or "{}"), json.loads(
-                            data.pop("context")
-                        )
-                        context = json.dumps({**context, **data_context})
-                    response = self.report_routes(
-                        reportname, docids=docids, converter="docx", context=context, **data
-                    )
-
-                report = request.env["ir.actions.report"]._get_report_from_name(
-                    reportname
+            reportname = url.split("/report/docx/")[1].split("?")[0]
+            docids = None
+            if "/" in reportname:
+                reportname, docids = reportname.split("/")
+            if docids:
+                # Generic report:
+                response = self.report_routes(
+                    reportname, docids=docids, converter="docx", context=context
                 )
-                
-                filename = self._get_filename_by_report_type(report, report.name)
-                    
-                if docids:
-                    ids = [int(x) for x in docids.split(",")]
-                    obj = request.env[report.model].browse(ids)
-                    if report.print_report_name and not len(obj) > 1:
-                        report_name = safe_eval(
-                            report.print_report_name, {"object": obj, "time": time}
-                        )
-                        filename = self._get_filename_by_report_type(report, report_name)
-                if not response.headers.get("Content-Disposition"):
-                    response.headers.add(
-                        "Content-Disposition", content_disposition(filename)
-                    )
-                return response
             else:
-                return super().report_download(data, context=context, token=token)
+                # Particular report:
+                data = dict(
+                    url_decode(url.split("?")[1]).items()
+                )  # decoding the args represented in JSON
+                if "context" in data:
+                    context, data_context = json.loads(context or "{}"), json.loads(
+                        data.pop("context")
+                    )
+                    context = json.dumps({**context, **data_context})
+                response = self.report_routes(
+                    reportname, docids=docids, converter="docx", context=context, **data
+                )
+
+            report = request.env["ir.actions.report"]._get_report_from_name(
+                reportname
+            )
+            
+            filename = self._get_filename_by_report_type(report, report.name)
+                
+            if docids:
+                ids = [int(x) for x in docids.split(",")]
+                obj = request.env[report.model].browse(ids)
+                if report.print_report_name and not len(obj) > 1:
+                    report_name = safe_eval(
+                        report.print_report_name, {"object": obj, "time": time}
+                    )
+                    filename = self._get_filename_by_report_type(report, report_name)
+            if not response.headers.get("Content-Disposition"):
+                response.headers.add(
+                    "Content-Disposition", content_disposition(filename)
+                )
+            return response
         except Exception as e:
             se = _serialize_exception(e)
             error = {"code": 200, "message": "Odoo Server Error", "data": se}
